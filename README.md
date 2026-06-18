@@ -1,5 +1,18 @@
 # 这里什么都没有
 只有一部分闹着玩的工具，有兴趣可以试试
+---
+
+## [Mine Exp](https://github.com/Kanadeforever/Mine_Exp)
+
+## [Ar Nosurge PC Fix](https://github.com/Kanadeforever/ArNosurgePCFix)
+
+## [OnechanbaraZ2 Res Plus](https://github.com/Kanadeforever/OnechanbaraZ2ResP)
+
+## [DSOpt](https://github.com/Kanadeforever/DSOpt)
+
+---
+以下真是闹着玩的
+---
 
 ## [Simple Markdown Editor](ToolTest/simplemarkdowneditor/index.html)
 - 测试VSCode+Continue+DeepSeek编程的产物；
@@ -60,4 +73,4 @@
 
 ----
 
-by Luminous 2025
+by Luminous 2026
