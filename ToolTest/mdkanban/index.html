@@ -958,6 +958,26 @@
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
         }
 
+        body.dark-mode .card-content,
+        body.dark-mode .card-title,
+        body.dark-mode .card-detail-title,
+        body.dark-mode .card-detail-content,
+        body.dark-mode .subtask-content,
+        body.dark-mode .due-date,
+        body.dark-mode .progress-text,
+        body.dark-mode .subtask-status {
+            color: #d4d4d4;
+        }
+
+        body.dark-mode .card-title-input,
+        body.dark-mode .add-card-form textarea,
+        body.dark-mode .date-input,
+        body.dark-mode .tag-text-input input {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #3c3c3c;
+        }
+
         body.dark-mode .card-actions button:hover {
             color: #d4d4d4;
             background: #3c3c3c;
@@ -1280,7 +1300,7 @@
     <!-- 黑暗模式切换按钮 -->
     <div class="theme-switch">
         <button class="theme-switch-btn" id="theme-switch">
-            <i class="fas fa-moon"></i>
+            <i class="ri-moon-line"></i>
         </button>
     </div>
 
@@ -1289,1402 +1309,771 @@
     </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-
-            // 创建放置指示器
-            function createDropIndicator() {
-                const indicator = document.createElement('div');
-                indicator.className = 'drop-indicator';
-                return indicator;
-            }
-
-            // 移除所有放置指示器
-            function removeAllDropIndicators() {
-                document.querySelectorAll('.drop-indicator').forEach(indicator => {
-                    indicator.remove();
-                });
-            }
-
-            // ==================== 初始示例数据 ====================
+        document.addEventListener('DOMContentLoaded', () => {
             const initialData = [
-                {
-                    title: '待处理',
-                    cards: [
-                        { 
-                            title: '任务1',
-                            content: '- 这是待处理的任务',
-                            completed: false,
-                            tags: [{color: 'red', text: '高优先级'}],
-                            dueDate: null,
-                            subtasks: [
-                                { title: '子任务1', completed: false },
-                                { title: '子任务2', completed: true }
-                            ]
-                        },
-                        { 
-                            title: '任务2',
-                            content: '- 另一个待办事项',
-                            completed: false,
-                            tags: [{color: 'orange', text: '中优先级'}],
-                            dueDate: '2023-12-31',
-                            subtasks: []
-                        }
-                    ]
-                },
-                {
-                    title: '进行中',
-                    cards: [
-                        { 
-                            title: '任务3',
-                            content: '- 正在进行的任务',
-                            completed: false,
-                            tags: [{color: 'green', text: '低优先级'}],
-                            dueDate: null,
-                            subtasks: []
-                        },
-                        { 
-                            title: '任务4',
-                            content: '- 另一个进行中的任务',
-                            completed: false,
-                            tags: [{color: 'blue', text: '功能开发'}],
-                            dueDate: '2023-12-15',
-                            subtasks: [
-                                { title: '设计阶段', completed: true },
-                                { title: '开发阶段', completed: false },
-                                { title: '测试阶段', completed: false }
-                            ]
-                        }
-                    ]
-                },
-                {
-                    title: '已完成',
-                    cards: [
-                        { 
-                            title: '任务5',
-                            content: '- 已完成的任务',
-                            completed: true,
-                            tags: [{color: 'gray', text: '已完成'}],
-                            dueDate: '2023-11-30',
-                            subtasks: []
-                        },
-                        { 
-                            title: '任务6',
-                            content: '- 另一个已完成的任务\n- 包含多个子任务',
-                            completed: true,
-                            tags: [{color: 'purple', text: '项目交付'}],
-                            dueDate: '2023-11-25',
-                            subtasks: [
-                                { title: '需求分析', completed: true },
-                                { title: '功能开发', completed: true },
-                                { title: '测试验证', completed: true },
-                                { title: '文档编写', completed: true }
-                            ]
-                        }
-                    ]
-                }
+                { title: '待处理', cards: [
+                    { title: '任务1', content: '- 这是待处理的任务', completed: false, tags: [{ color: 'red', text: '高优先级' }], dueDate: null, subtasks: [{ title: '子任务1', completed: false }, { title: '子任务2', completed: true }] },
+                    { title: '任务2', content: '- 另一个待办事项', completed: false, tags: [{ color: 'orange', text: '中优先级' }], dueDate: '2023-12-31', subtasks: [] }
+                ] },
+                { title: '进行中', cards: [
+                    { title: '任务3', content: '- 正在进行的任务', completed: false, tags: [{ color: 'green', text: '低优先级' }], dueDate: null, subtasks: [] },
+                    { title: '任务4', content: '- 另一个进行中的任务', completed: false, tags: [{ color: 'blue', text: '功能开发' }], dueDate: '2023-12-15', subtasks: [{ title: '设计阶段', completed: true }, { title: '开发阶段', completed: false }, { title: '测试阶段', completed: false }] }
+                ] },
+                { title: '已完成', cards: [
+                    { title: '任务5', content: '- 已完成的任务', completed: true, tags: [{ color: 'gray', text: '已完成' }], dueDate: '2023-11-30', subtasks: [] },
+                    { title: '任务6', content: '- 另一个已完成的任务\n- 包含多个子任务', completed: true, tags: [{ color: 'purple', text: '项目交付' }], dueDate: '2023-11-25', subtasks: [{ title: '需求分析', completed: true }, { title: '功能开发', completed: true }, { title: '测试验证', completed: true }, { title: '文档编写', completed: true }] }
+                ] }
             ];
 
-            // ==================== 标签选择器功能 ====================
+            const $ = (sel, root = document) => root.querySelector(sel);
+            const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+            const colors = new Set(['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray']);
+            const defaultTagText = { red: '高优先级', orange: '中优先级', yellow: '低优先级', green: '绿色标签', blue: '蓝色标签', purple: '紫色标签', gray: '灰色标签' };
+            let data = loadData();
+            let currentColumn = -1;
+            let currentCardIndex = -1;
+            let currentCard = null;
             let selectedColor = null;
 
-            // 添加标签按钮点击事件
-            document.getElementById('add-tag-btn').addEventListener('click', () => {
-                document.getElementById('tag-modal').style.display = 'flex';
-                selectedColor = null;
-                document.querySelectorAll('.tag-color-option').forEach(option => {
-                    option.classList.remove('selected');
-                });
-                document.getElementById('tag-text').value = '';
-            });
-
-            // 标签颜色选项点击事件
-            document.querySelectorAll('.tag-color-option').forEach(option => {
-                option.addEventListener('click', () => {
-                    selectedColor = option.dataset.color;
-                    document.querySelectorAll('.tag-color-option').forEach(opt => {
-                        opt.classList.remove('selected');
-                    });
-                    option.classList.add('selected');
-                });
-            });
-
-            // 确认标签按钮点击事件
-            document.getElementById('confirm-tag').addEventListener('click', () => {
-                if (selectedColor) {
-                    const tagText = document.getElementById('tag-text').value.trim();
-                    const tagLabel = tagText || (selectedColor === 'red' ? '高优先级' : 
-                                            selectedColor === 'orange' ? '中优先级' : 
-                                            selectedColor === 'yellow' ? '低优先级' : 
-                                            selectedColor);
-
-                    if (!currentCard.tags) currentCard.tags = [];
-                    currentCard.tags.push({
-                        color: selectedColor,
-                        text: tagLabel
-                    });
-
-                    saveData();
-                    renderTags();
-                    document.getElementById('tag-modal').style.display = 'none';
+            function clone(value) { return JSON.parse(JSON.stringify(value)); }
+            function normalizeTag(tag = {}) {
+                const color = colors.has(tag.color) ? tag.color : 'gray';
+                return { color, text: String(tag.text ?? '').trim() || defaultTagText[color] };
+            }
+            function normalizeCard(card = {}) {
+                return {
+                    title: String(card.title ?? '未命名卡片').trim() || '未命名卡片',
+                    content: String(card.content ?? ''),
+                    completed: Boolean(card.completed),
+                    tags: Array.isArray(card.tags) ? card.tags.map(normalizeTag) : [],
+                    dueDate: typeof card.dueDate === 'string' && card.dueDate.trim() ? card.dueDate.trim() : null,
+                    subtasks: Array.isArray(card.subtasks) ? card.subtasks.map(item => ({ title: String(item.title ?? '未命名子任务').trim() || '未命名子任务', completed: Boolean(item.completed) })) : []
+                };
+            }
+            function normalizeKanban(value) {
+                if (!Array.isArray(value)) return null;
+                const normalized = value.filter(col => col && typeof col === 'object').map(col => ({
+                    title: String(col.title ?? '未命名列').trim() || '未命名列',
+                    cards: Array.isArray(col.cards) ? col.cards.map(normalizeCard) : []
+                }));
+                return normalized.length ? normalized : null;
+            }
+            function loadData() {
+                try {
+                    const stored = localStorage.getItem('kanbanData');
+                    return stored ? (normalizeKanban(JSON.parse(stored)) || clone(initialData)) : clone(initialData);
+                } catch (err) {
+                    console.warn('本地数据损坏，已使用默认数据。', err);
+                    return clone(initialData);
                 }
-            });
-
-            // 取消标签按钮点击事件
-            document.getElementById('cancel-tag').addEventListener('click', () => {
-                document.getElementById('tag-modal').style.display = 'none';
-            });
-
-            // 关闭标签模态框按钮点击事件
-            document.getElementById('close-tag-modal').addEventListener('click', () => {
-                document.getElementById('tag-modal').style.display = 'none';
-            });
-
-            // ==================== 数据管理 ====================
-            let kanbanData = JSON.parse(localStorage.getItem('kanbanData')) || initialData;
-            let currentCard = null;
-            let currentColumnIndex = -1;
-            let currentCardIndex = -1;
-
-            // 保存数据到本地存储
+            }
             function saveData() {
-                localStorage.setItem('kanbanData', JSON.stringify(kanbanData));
+                try { localStorage.setItem('kanbanData', JSON.stringify(data)); }
+                catch (err) { console.error(err); showConfirmation('保存失败：浏览器本地存储空间不足或不可用', () => {}); }
+            }
+            function setCurrent(col, card) {
+                currentColumn = col;
+                currentCardIndex = card;
+                currentCard = data[col]?.cards?.[card] || null;
             }
 
-            // ==================== 自定义输入模态框功能 ====================
-            let inputModalResolve = null;
-            const inputModal = document.getElementById('input-modal');
-            const inputModalField = document.getElementById('input-modal-field');
-            const inputModalTitle = document.getElementById('input-modal-title');
-
-            // 显示自定义输入模态框的函数
-            function showInputModal(title, defaultValue = '') {
-                return new Promise((resolve) => {
-                    inputModalResolve = resolve;
-                    inputModalTitle.textContent = title;
-                    inputModalField.value = defaultValue;
-                    inputModal.style.display = 'flex';
-                    inputModalField.focus();
-                });
+            function escapeHtml(text) {
+                return String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
-
-            // 确认输入按钮点击事件
-            document.getElementById('input-modal-confirm').addEventListener('click', () => {
-                if (inputModalResolve) {
-                    inputModalResolve(inputModalField.value);
-                    inputModalResolve = null;
-                }
-                inputModal.style.display = 'none';
-            });
-
-            // 取消输入按钮点击事件
-            document.getElementById('input-modal-cancel').addEventListener('click', () => {
-                if (inputModalResolve) {
-                    inputModalResolve(null);
-                    inputModalResolve = null;
-                }
-                inputModal.style.display = 'none';
-            });
-
-            // 关闭输入模态框按钮点击事件
-            document.getElementById('close-input-modal').addEventListener('click', () => {
-                if (inputModalResolve) {
-                    inputModalResolve(null);
-                    inputModalResolve = null;
-                }
-                inputModal.style.display = 'none';
-            });
-
-            // ==================== 日期选择器功能 ====================
-            let dateModalResolve = null;
-            const dateModal = document.getElementById('date-modal');
-            const calendar = document.getElementById('calendar');
-            const dateYear = document.getElementById('date-year');
-            const dateMonth = document.getElementById('date-month');
-            const dateDay = document.getElementById('date-day');
-            let selectedDate = null;
-
-            // 显示日期选择模态框的函数
-            function showDateModal(defaultDate = null) {
-                return new Promise((resolve) => {
-                    dateModalResolve = resolve;
-
-                    // 设置默认值
-                    let displayYear, displayMonth;
-                    if (defaultDate) {
-                        const date = new Date(defaultDate);
-                        dateYear.value = date.getFullYear();
-                        dateMonth.value = date.getMonth() + 1;
-                        dateDay.value = date.getDate();
-                        selectedDate = defaultDate;
-                        displayYear = date.getFullYear();
-                        displayMonth = date.getMonth();
-                    } else {
-                        const today = new Date();
-                        dateYear.value = today.getFullYear();
-                        dateMonth.value = today.getMonth() + 1;
-                        dateDay.value = today.getDate();
-                        selectedDate = formatDateForInput(today);
-                        displayYear = today.getFullYear();
-                        displayMonth = today.getMonth();
-                    }
-
-                    // 渲染日历
-                    renderCalendar(displayYear, displayMonth);
-
-                    dateModal.style.display = 'flex';
-                });
-            }
-
-            // 格式化日期为YYYY-MM-DD
-            function formatDateForInput(date) {
-                const year = date.getFullYear();
-                const month = (date.getMonth() + 1).toString().padStart(2, '0');
-                const day = date.getDate().toString().padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            }
-
-            // 渲染日历
-            function renderCalendar(year, month) {
-                calendar.innerHTML = '';
-
-                // 添加星期标题
-                const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-                weekDays.forEach(day => {
-                    const dayElement = document.createElement('div');
-                    dayElement.className = 'calendar-cell week-day';
-                    dayElement.textContent = day;
-                    calendar.appendChild(dayElement);
-                });
-
-                // 获取月份的第一天和最后一天
-                const firstDay = new Date(year, month, 1);
-                const lastDay = new Date(year, month + 1, 0);
-
-                // 填充空白（上个月的天数）
-                const firstDayOfWeek = firstDay.getDay();
-                for (let i = 0; i < firstDayOfWeek; i++) {
-                    const emptyCell = document.createElement('div');
-                    emptyCell.className = 'calendar-cell disabled';
-                    calendar.appendChild(emptyCell);
-                }
-
-                // 填充当前月的天数
-                for (let i = 1; i <= lastDay.getDate(); i++) {
-                    const dayCell = document.createElement('div');
-                    dayCell.className = 'calendar-cell';
-                    dayCell.textContent = i;
-
-                    // 检查是否是选中的日期
-                    if (selectedDate) {
-                        const currentDate = new Date(year, month, i);
-                        if (formatDateForInput(currentDate) === selectedDate) {
-                            dayCell.classList.add('selected');
-                        }
-                    }
-
-                    dayCell.addEventListener('click', () => {
-                        // 移除之前选中的日期
-                        document.querySelectorAll('.calendar-cell.selected').forEach(cell => {
-                            cell.classList.remove('selected');
-                        });
-
-                        // 选中当前日期
-                        dayCell.classList.add('selected');
-
-                        // 更新输入框
-                        const selectedYear = year;
-                        const selectedMonth = month + 1;
-                        const selectedDay = i;
-
-                        dateYear.value = selectedYear;
-                        dateMonth.value = selectedMonth;
-                        dateDay.value = selectedDay;
-
-                        selectedDate = formatDateForInput(new Date(selectedYear, selectedMonth - 1, selectedDay));
-                    });
-
-                    calendar.appendChild(dayCell);
-                }
-            }
-
-            // 确认日期选择按钮点击事件
-            document.getElementById('date-modal-confirm').addEventListener('click', () => {
-                if (dateModalResolve) {
-                    const year = parseInt(dateYear.value);
-                    const month = parseInt(dateMonth.value);
-                    const day = parseInt(dateDay.value);
-
-                    if (year && month && day) {
-                        const date = new Date(year, month - 1, day);
-                        dateModalResolve(formatDateForInput(date));
-                    } else {
-                        dateModalResolve(null);
-                    }
-                    dateModalResolve = null;
-                }
-                dateModal.style.display = 'none';
-            });
-
-            // 取消日期选择按钮点击事件
-            document.getElementById('date-modal-cancel').addEventListener('click', () => {
-                if (dateModalResolve) {
-                    dateModalResolve(null);
-                    dateModalResolve = null;
-                }
-                dateModal.style.display = 'none';
-            });
-
-            // 关闭日期模态框按钮点击事件
-            document.getElementById('close-date-modal').addEventListener('click', () => {
-                if (dateModalResolve) {
-                    dateModalResolve(null);
-                    dateModalResolve = null;
-                }
-                dateModal.style.display = 'none';
-            });
-
-            // 年月日输入框变化时更新日历
-            [dateYear, dateMonth, dateDay].forEach(input => {
-                input.addEventListener('change', () => {
-                    // 添加输入验证
-                    let year = parseInt(dateYear.value);
-                    let month = parseInt(dateMonth.value) - 1;
-                    const day = parseInt(dateDay.value);
-                    
-                    if (isNaN(year)) year = new Date().getFullYear();
-                    if (isNaN(month)) month = new Date().getMonth();
-                    
-                    // 确保月份在有效范围内
-                    if (month < 0) month = 0;
-                    if (month > 11) month = 11;
-                    
-                    // 确保日期在有效范围内
-                    if (!isNaN(day)) {
-                        const daysInMonth = new Date(year, month + 1, 0).getDate();
-                        if (day > daysInMonth) {
-                            dateDay.value = daysInMonth;
-                        }
-                    }
-                    
-                    renderCalendar(year, month);
-                });
-            });
-
-            // ==================== 按钮功能替换 ====================
-            // 修改设置到期时间的功能，使用日期选择模态框
-            document.getElementById('set-due-date-btn').addEventListener('click', async () => {
-                const dateStr = await showDateModal(currentCard.dueDate);
-                if (dateStr) {
-                    currentCard.dueDate = dateStr;
-                    saveData();
-                    renderDueDate();
-                }
-            });
-
-            // 修改添加子任务的功能，使用自定义输入模态框
-            document.getElementById('add-subtask-btn').addEventListener('click', async () => {
-                const title = await showInputModal('输入子任务标题', '');
-                if (title) {
-                    if (!currentCard.subtasks) currentCard.subtasks = [];
-                    currentCard.subtasks.push({
-                        title,
-                        completed: false
-                    });
-                    saveData();
-                    renderSubtasks();
-                }
-            });
-
-            // ==================== 看板渲染功能 ====================
-            // 渲染看板
-            function renderKanban() {
-                const container = document.getElementById('kanban-container');
-                container.innerHTML = '';
-
-                kanbanData.forEach((column, columnIndex) => {
-                    const columnElement = document.createElement('div');
-                    columnElement.className = 'column';
-                    columnElement.dataset.columnIndex = columnIndex;
-
-                    const columnHeader = document.createElement('div');
-                    columnHeader.className = 'column-header';
-
-                    const title = document.createElement('div');
-                    title.className = 'column-title';
-                    title.textContent = column.title;
-                    title.contentEditable = true;
-                    title.addEventListener('blur', () => {
-                        column.title = title.textContent;
-                        saveData();
-                    });
-
-                    const deleteBtn = document.createElement('button');
-                    deleteBtn.className = 'delete-column';
-                    deleteBtn.innerHTML = '<i class="ri-delete-bin-line"></i>';
-                    deleteBtn.addEventListener('click', () => {
-                        showConfirmation('确定要删除这一列吗？', () => {
-                            kanbanData.splice(columnIndex, 1);
-                            saveData();
-                            renderKanban();
-                        });
-                    });
-
-                    columnHeader.appendChild(title);
-                    columnHeader.appendChild(deleteBtn);
-                    columnElement.appendChild(columnHeader);
-
-                    column.cards.forEach((card, cardIndex) => {
-                        const cardElement = document.createElement('div');
-                        cardElement.className = 'card';
-                        if (card.completed) {
-                            cardElement.classList.add('completed');
-                        }
-                        cardElement.draggable = true;
-                        cardElement.dataset.cardIndex = cardIndex;
-
-                        // 添加完成状态复选框
-                        const checkboxLabel = document.createElement('label');
-                        checkboxLabel.className = 'card-checkbox-label';
-                        if (card.completed) {
-                            checkboxLabel.classList.add('checked');
-                        }
-                        checkboxLabel.addEventListener('click', (e) => {
-                            e.stopPropagation(); // 防止事件冒泡影响卡片点击
-                            card.completed = !card.completed;
-                            if (card.completed) {
-                                checkboxLabel.classList.add('checked');
-                            } else {
-                                checkboxLabel.classList.remove('checked');
-                            }
-                            saveData();
-                            renderKanban();
-                        });
-                        cardElement.appendChild(checkboxLabel);
-
-                        const cardHeader = document.createElement('div');
-                        cardHeader.className = 'card-header';
-
-                        const cardTitle = document.createElement('div');
-                        cardTitle.className = 'card-title';
-                        cardTitle.textContent = card.title;
-
-                        const cardActions = document.createElement('div');
-                        cardActions.className = 'card-actions';
-
-                        const editBtn = document.createElement('button');
-                        editBtn.innerHTML = '<i class="ri-edit-line"></i>';
-                        editBtn.title = '编辑';
-                        editBtn.addEventListener('click', () => {
-                            openCardDetail(columnIndex, cardIndex);
-                        });
-
-                        const deleteCardBtn = document.createElement('button');
-                        deleteCardBtn.innerHTML = '<i class="ri-delete-bin-line"></i>';
-                        deleteCardBtn.title = '删除';
-                        deleteCardBtn.addEventListener('click', () => {
-                            const currentCardIndex = cardIndex;
-                            const currentColumnIndex = columnIndex;
-                            showConfirmation('确定要删除这张卡片吗？', () => {
-                                kanbanData[currentColumnIndex].cards.splice(currentCardIndex, 1);
-                                saveData();
-                                renderKanban();
-                            });
-                        });
-
-                        cardActions.appendChild(editBtn);
-                        cardActions.appendChild(deleteCardBtn);
-
-                        cardHeader.appendChild(cardTitle);
-                        cardHeader.appendChild(cardActions);
-
-                        const cardContent = document.createElement('div');
-                        cardContent.className = 'card-content';
-                        cardContent.innerHTML = convertMarkdownToHtml(card.content);
-
-                        // 显示标签
-                        if (card.tags && card.tags.length > 0) {
-                            const tagsContainer = document.createElement('div');
-                            tagsContainer.className = 'tags-container';
-
-                            card.tags.forEach(tag => {
-                                const tagElement = document.createElement('span');
-                                tagElement.className = `tag tag-${tag.color}`;
-                                tagElement.textContent = tag.text;
-                                tagsContainer.appendChild(tagElement);
-                            });
-
-                            cardElement.appendChild(tagsContainer);
-                        }
-
-                        // 显示到期时间
-                        if (card.dueDate) {
-                            const dueDateElement = document.createElement('div');
-                            dueDateElement.className = 'due-date';
-
-                            const now = new Date();
-                            const dueDate = new Date(card.dueDate);
-
-                            if (dueDate < now) {
-                                dueDateElement.classList.add('overdue');
-                                dueDateElement.innerHTML = `<i class="fas fa-exclamation-circle"></i> 已过期: ${formatDate(dueDate)}`;
-                            } else {
-                                dueDateElement.innerHTML = `<i class="fas fa-clock"></i> 到期: ${formatDate(dueDate)}`;
-                            }
-
-                            cardElement.appendChild(dueDateElement);
-                        }
-
-                        cardElement.appendChild(cardHeader);
-                        cardElement.appendChild(cardContent);
-
-                        // 显示子任务状态（如果有子任务）
-                        if (card.subtasks && card.subtasks.length > 0) {
-                            const completedCount = card.subtasks.filter(st => st.completed).length;
-                            const subtaskStatus = document.createElement('div');
-                            subtaskStatus.className = 'subtask-status';
-                            subtaskStatus.innerHTML = `<i class="ri-task-line"></i> ${completedCount}/${card.subtasks.length} 完成`;
-                            cardElement.appendChild(subtaskStatus);
-                        }
-
-                        // 拖放功能 - 优化版本
-                        cardElement.addEventListener('dragstart', (e) => {
-                            e.dataTransfer.setData('text/plain', `${columnIndex}-${cardIndex}`);
-                            setTimeout(() => {
-                                cardElement.classList.add('dragging');
-                                // 创建拖拽镜像
-                                const mirror = cardElement.cloneNode(true);
-                                mirror.style.position = 'fixed';
-                                mirror.style.width = `${cardElement.offsetWidth}px`;
-                                mirror.style.opacity = '0.8';
-                                mirror.style.zIndex = '1000';
-                                mirror.style.pointerEvents = 'none';
-                                mirror.style.transform = 'rotate(5deg)';
-                                mirror.id = 'drag-mirror';
-                                document.body.appendChild(mirror);
-
-                                // 更新镜像位置
-                                const updateMirrorPosition = (event) => {
-                                    if (animationFrameId) {
-                                        cancelAnimationFrame(animationFrameId);
-                                    }
-                                    animationFrameId = requestAnimationFrame(() => {
-                                        mirror.style.left = `${event.clientX - mirror.offsetWidth / 2}px`;
-                                        mirror.style.top = `${event.clientY - 10}px`;
-                                    });
-                                };
-
-                                document.addEventListener('dragover', updateMirrorPosition);
-
-                                // 清理函数
-                                const cleanup = () => {
-                                    document.removeEventListener('dragover', updateMirrorPosition);
-                                    if (document.getElementById('drag-mirror')) {
-                                        document.body.removeChild(mirror);
-                                    }
-                                };
-
-                                // 设置清理
-                                cardElement.addEventListener('dragend', cleanup, { once: true });
-                            }, 0);
-                        });
-
-                        cardElement.addEventListener('dragend', () => {
-                            cardElement.classList.remove('dragging');
-                            // 移除所有放置指示器
-                            removeAllDropIndicators();
-                            
-                            // 移除拖拽镜像（如果存在）
-                            const mirror = document.getElementById('drag-mirror');
-                            if (mirror) {
-                                document.body.removeChild(mirror);
-                            }
-                            
-                            // 移除所有列的dropzone类
-                            document.querySelectorAll('.column').forEach(column => {
-                                column.classList.remove('dropzone');
-                            });
-                        });
-
-                        columnElement.appendChild(cardElement);
-                    });
-
-                    // 添加卡片表单
-                    const addCardForm = document.createElement('div');
-                    addCardForm.className = 'add-card-form';
-                    addCardForm.id = `add-card-form-${columnIndex}`;
-
-                    const cardTitleInput = document.createElement('input');
-                    cardTitleInput.type = 'text';
-                    cardTitleInput.placeholder = '输入卡片标题...';
-                    cardTitleInput.className = 'card-title-input';
-
-                    const cardContentTextarea = document.createElement('textarea');
-                    cardContentTextarea.placeholder = '输入卡片内容（可选）...';
-
-                    const formActions = document.createElement('div');
-                    formActions.className = 'add-card-form-actions';
-
-                    const addBtn = document.createElement('button');
-                    addBtn.className = 'add-btn';
-                    addBtn.textContent = '添加';
-                    addBtn.addEventListener('click', () => {
-                        const title = cardTitleInput.value.trim();
-                        const content = cardContentTextarea.value.trim();
-                        if (title) {
-                            column.cards.push({
-                                title,
-                                content: content || ' ',
-                                completed: false,
-                                tags: [],
-                                dueDate: null,
-                                subtasks: []
-                            });
-                            saveData();
-                            renderKanban();
-
-                            // 重置表单
-                            cardTitleInput.value = '';
-                            cardContentTextarea.value = '';
-                            addCardForm.style.display = 'none';
-                            addCardBtn.style.display = 'block';
-                        }
-                    });
-
-                    const cancelBtn = document.createElement('button');
-                    cancelBtn.className = 'cancel-btn';
-                    cancelBtn.textContent = '取消';
-                    cancelBtn.addEventListener('click', () => {
-                        addCardForm.style.display = 'none';
-                        addCardBtn.style.display = 'block';
-                    });
-
-                    formActions.appendChild(addBtn);
-                    formActions.appendChild(cancelBtn);
-
-                    addCardForm.appendChild(cardTitleInput);
-                    addCardForm.appendChild(cardContentTextarea);
-                    addCardForm.appendChild(formActions);
-
-                    // 添加卡片按钮
-                    const addCardBtn = document.createElement('button');
-                    addCardBtn.className = 'add-card-btn';
-                    addCardBtn.innerHTML = '<i class="ri-add-line"></i> 添加卡片';
-                    addCardBtn.addEventListener('click', () => {
-                        addCardBtn.style.display = 'none';
-                        addCardForm.style.display = 'block';
-                        cardTitleInput.focus();
-                    });
-
-                    columnElement.appendChild(addCardBtn);
-                    columnElement.appendChild(addCardForm);
-
-                    // 放置区域 - 优化版本
-                    columnElement.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        columnElement.classList.add('dropzone');
-
-                        // 获取列中的所有卡片（不包含正在拖动的卡片）
-                        const cards = columnElement.querySelectorAll('.card:not(.dragging)');
-
-                        // 如果没有卡片，直接放在列的开头
-                        if (cards.length === 0) {
-                            // 移除所有现有的放置指示器
-                            removeAllDropIndicators();
-
-                            // 创建放置指示器放在列开头
-                            const indicator = createDropIndicator();
-                            const columnHeader = columnElement.querySelector('.column-header');
-                            if (columnHeader && columnHeader.nextSibling) {
-                                columnHeader.parentNode.insertBefore(indicator, columnHeader.nextSibling);
-                            } else {
-                                columnElement.appendChild(indicator);
-                            }
-                            return;
-                        }
-
-                        // 查找最近的卡片和位置
-                        let closestCard = null;
-                        let closestDistance = Infinity;
-                        let insertPosition = 'after'; // 'before' 或 'after'
-
-                        // 检查是否应该放在第一个卡片之前
-                        if (cards.length > 0) {
-                            const firstCard = cards[0];
-                            const firstCardRect = firstCard.getBoundingClientRect();
-                            const distanceToFirst = Math.abs(e.clientY - firstCardRect.top);
-
-                            if (distanceToFirst < closestDistance && e.clientY < firstCardRect.top + firstCardRect.height / 3) {
-                                closestDistance = distanceToFirst;
-                                closestCard = firstCard;
-                                insertPosition = 'before';
-                            }
-                        }
-
-                        // 检查是否应该放在最后一个卡片之后
-                        const lastCard = cards[cards.length - 1];
-                        const lastCardRect = lastCard.getBoundingClientRect();
-                        const distanceToLast = Math.abs(e.clientY - lastCardRect.bottom);
-
-                        if (distanceToLast < closestDistance && e.clientY > lastCardRect.bottom - lastCardRect.height / 3) {
-                            closestDistance = distanceToLast;
-                            closestCard = lastCard;
-                            insertPosition = 'after';
-                        }
-
-                        // 检查中间位置
-                        for (let i = 0; i < cards.length - 1; i++) {
-                            const currentCard = cards[i];
-                            const nextCard = cards[i + 1];
-
-                            const currentRect = currentCard.getBoundingClientRect();
-                            const nextRect = nextCard.getBoundingClientRect();
-
-                            // 计算两个卡片中间的Y坐标
-                            const middleY = (currentRect.bottom + nextRect.top) / 2;
-                            const distanceToMiddle = Math.abs(e.clientY - middleY);
-
-                            if (distanceToMiddle < closestDistance) {
-                                closestDistance = distanceToMiddle;
-                                closestCard = currentCard;
-                                insertPosition = 'after';
-                            }
-                        }
-
-                        // 移除所有现有的放置指示器
-                        removeAllDropIndicators();
-
-                        // 创建放置指示器
-                        const indicator = createDropIndicator();
-
-                        if (closestCard) {
-                            if (insertPosition === 'before') {
-                                closestCard.before(indicator);
-                            } else {
-                                closestCard.after(indicator);
-                            }
-                        } else {
-                            // 放在列末尾
-                            const addCardBtn = columnElement.querySelector('.add-card-btn');
-                            if (addCardBtn) {
-                                addCardBtn.before(indicator);
-                            } else {
-                                columnElement.appendChild(indicator);
-                            }
-                        }
-                    });
-
-                    columnElement.addEventListener('dragleave', (e) => {
-                        // 只有当鼠标真正离开列区域时才移除dropzone类和放置指示器
-                        if (!columnElement.contains(e.relatedTarget)) {
-                            columnElement.classList.remove('dropzone');
-                            // 移除所有放置指示器
-                            document.querySelectorAll('.drop-indicator').forEach(indicator => {
-                                indicator.remove();
-                            });
-                        }
-                    });
-
-                    columnElement.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        columnElement.classList.remove('dropzone');
-
-                        // 移除所有放置指示器
-                        removeAllDropIndicators();
-
-                        const data = e.dataTransfer.getData('text/plain').split('-');
-                        const fromColumn = parseInt(data[0]);
-                        const fromCard = parseInt(data[1]);
-
-                        // 获取放置指示器前面的卡片索引
-                        const indicators = columnElement.querySelectorAll('.drop-indicator');
-                        let targetIndex = 0;
-
-                        if (indicators.length > 0) {
-                            const indicator = indicators[0];
-                            const allElements = Array.from(columnElement.children);
-                            const indicatorIndex = allElements.indexOf(indicator);
-
-                            // 计算目标索引（排除非卡片元素）
-                            let cardCount = 0;
-                            for (let i = 0; i < indicatorIndex; i++) {
-                                if (allElements[i].classList.contains('card')) {
-                                    cardCount++;
-                                }
-                            }
-                            targetIndex = cardCount;
-                        } else {
-                            // 如果没有指示器，放在最后
-                            targetIndex = kanbanData[columnIndex].cards.length;
-                        }
-
-                        // 移动卡片
-                        const card = kanbanData[fromColumn].cards[fromCard];
-
-                        if (fromColumn === columnIndex) {
-                            // 同列移动
-                            let adjustedTargetIndex = targetIndex;
-                            if (fromCard < targetIndex) {
-                                adjustedTargetIndex--; // 调整目标索引，因为原卡片将被移除
-                            }
-                            kanbanData[fromColumn].cards.splice(fromCard, 1);
-                            kanbanData[columnIndex].cards.splice(adjustedTargetIndex, 0, card);
-                        } else {
-                            // 跨列移动
-                            kanbanData[fromColumn].cards.splice(fromCard, 1);
-                            kanbanData[columnIndex].cards.splice(targetIndex, 0, card);
-                        }
-
-                        saveData();
-                        renderKanban();
-                    });
-
-                    container.appendChild(columnElement);
-                });
-
-                // 添加列按钮
-                const addColumn = document.createElement('div');
-                addColumn.className = 'add-column';
-
-                const addColumnBtn = document.createElement('button');
-                addColumnBtn.id = 'add-column-btn';
-                addColumnBtn.innerHTML = '<i class="ri-add-line"></i> 添加列';
-                addColumnBtn.addEventListener('click', async () => {
-                    const title = await showInputModal('请输入列标题', '');
-                    if (title) {
-                        kanbanData.push({
-                            title: title,
-                            cards: []
-                        });
-                        saveData();
-                        renderKanban();
-                    }
-                });
-
-                addColumn.appendChild(addColumnBtn);
-                container.appendChild(addColumn);
-
-            }
-
-            // ==================== 工具函数 ====================
-            // 简单的Markdown转HTML函数
-            function convertMarkdownToHtml(text) {
-                if (!text || text.trim() === '') return '<p></p>';
-                return text
-                    .replace(/^# (.*)/gm, '<h3>$1</h3>')
-                    .replace(/^## (.*)/gm, '<h4>$1</h4>')
-                    .replace(/^### (.*)/gm, '<h5>$1</h5>')
-                    .replace(/\*\*(.*)\*\*/g, '<strong>$1</strong>')
-                    .replace(/\*(.*)\*/g, '<em>$1</em>')
-                    .replace(/`(.*)`/g, '<code>$1</code>')
+            function md(text) {
+                if (!text || !String(text).trim()) return '<p></p>';
+                return escapeHtml(text)
+                    .replace(/^### (.+)$/gm, '<h5>$1</h5>')
+                    .replace(/^## (.+)$/gm, '<h4>$1</h4>')
+                    .replace(/^# (.+)$/gm, '<h3>$1</h3>')
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/(^|[^*])\*(?!\*)(.+?)\*(?!\*)/g, '$1<em>$2</em>')
+                    .replace(/`(.+?)`/g, '<code>$1</code>')
                     .replace(/\n/g, '<br>');
             }
-
-            // 格式化日期
-            function formatDate(date) {
-                return new Date(date).toLocaleDateString('zh-CN', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                });
+            function parseDate(value) {
+                if (!value) return null;
+                const date = new Date(`${value}T00:00:00`);
+                return Number.isNaN(date.getTime()) ? null : date;
+            }
+            function inputDate(date) {
+                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            }
+            function formatDate(value) {
+                const date = value instanceof Date ? value : parseDate(value);
+                return date ? date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' }) : '无效日期';
+            }
+            function overdue(value) {
+                const date = parseDate(value);
+                if (!date) return false;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return date < today;
+            }
+            function validDateParts(year, month, day) {
+                if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+                if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return false;
+                const date = new Date(year, month - 1, day);
+                return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+            }
+            function b64Encode(text) {
+                const bytes = new TextEncoder().encode(text);
+                let binary = '';
+                bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+                return btoa(binary);
+            }
+            function b64Decode(text) {
+                const binary = atob(text.trim());
+                return new TextDecoder().decode(Uint8Array.from(binary, char => char.charCodeAt(0)));
             }
 
-            // ==================== 卡片详情功能 ====================
-            // 打开卡片详情
-            function openCardDetail(columnIndex, cardIndex) {
-                currentColumnIndex = columnIndex;
-                currentCardIndex = cardIndex;
-                currentCard = kanbanData[columnIndex].cards[cardIndex];
+            function renderKanban() {
+                const container = $('#kanban-container');
+                container.innerHTML = '';
+                data.forEach((column, colIndex) => {
+                    const col = document.createElement('div');
+                    col.className = 'column';
+                    col.dataset.columnIndex = colIndex;
 
-                // 更新详情视图
-                document.getElementById('card-detail-title').textContent = currentCard.title;
-                document.getElementById('card-detail-content').innerHTML = convertMarkdownToHtml(currentCard.content);
+                    const header = document.createElement('div');
+                    header.className = 'column-header';
+                    const title = document.createElement('div');
+                    title.className = 'column-title';
+                    title.contentEditable = true;
+                    title.textContent = column.title;
+                    title.addEventListener('blur', () => {
+                        column.title = title.textContent.trim() || '未命名列';
+                        title.textContent = column.title;
+                        saveData();
+                    });
+                    const del = document.createElement('button');
+                    del.className = 'delete-column';
+                    del.innerHTML = '<i class="ri-delete-bin-line"></i>';
+                    del.title = '删除列';
+                    del.addEventListener('click', () => showConfirmation('确定要删除这一列吗？', () => {
+                        data.splice(colIndex, 1);
+                        saveData();
+                        renderKanban();
+                    }));
+                    header.append(title, del);
+                    col.appendChild(header);
 
-                // 更新标签
-                renderTags();
+                    column.cards.forEach((card, cardIndex) => col.appendChild(renderCard(card, colIndex, cardIndex)));
 
-                // 更新到期时间
-                renderDueDate();
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'add-card-btn';
+                    addBtn.innerHTML = '<i class="ri-add-line"></i> 添加卡片';
+                    const form = document.createElement('div');
+                    form.className = 'add-card-form';
+                    const titleInput = document.createElement('input');
+                    titleInput.className = 'card-title-input';
+                    titleInput.placeholder = '输入卡片标题...';
+                    const contentInput = document.createElement('textarea');
+                    contentInput.placeholder = '输入卡片内容（可选）...';
+                    const actions = document.createElement('div');
+                    actions.className = 'add-card-form-actions';
+                    const add = document.createElement('button');
+                    add.className = 'add-btn';
+                    add.textContent = '添加';
+                    add.addEventListener('click', () => {
+                        const cardTitle = titleInput.value.trim();
+                        if (!cardTitle) return;
+                        column.cards.push({ title: cardTitle, content: contentInput.value.trim(), completed: false, tags: [], dueDate: null, subtasks: [] });
+                        saveData();
+                        renderKanban();
+                    });
+                    const cancel = document.createElement('button');
+                    cancel.className = 'cancel-btn';
+                    cancel.textContent = '取消';
+                    cancel.addEventListener('click', () => { form.style.display = 'none'; addBtn.style.display = 'block'; });
+                    actions.append(add, cancel);
+                    form.append(titleInput, contentInput, actions);
+                    addBtn.addEventListener('click', () => { addBtn.style.display = 'none'; form.style.display = 'block'; titleInput.focus(); });
+                    col.append(addBtn, form);
+                    setupDrop(col, colIndex);
+                    container.appendChild(col);
+                });
 
-                // 更新子任务
-                renderSubtasks();
-
-                // 显示详情视图，隐藏编辑视图
-                document.getElementById('card-detail-view').style.display = 'block';
-                document.getElementById('edit-mode').style.display = 'none';
-
-                // 更新模态框标题
-                document.getElementById('modal-title').innerHTML = '<i class="ri-information-line"></i> 卡片详情';
-
-                // 显示模态框
-                document.getElementById('card-modal').style.display = 'flex';
-
-                // 标题编辑事件
-                const titleElement = document.getElementById('card-detail-title');
-                titleElement.addEventListener('blur', () => {
-                    currentCard.title = titleElement.textContent;
+                const addColumn = document.createElement('div');
+                addColumn.className = 'add-column';
+                const btn = document.createElement('button');
+                btn.id = 'add-column-btn';
+                btn.innerHTML = '<i class="ri-add-line"></i> 添加列';
+                btn.addEventListener('click', async () => {
+                    const title = await showInputModal('请输入列标题', '');
+                    if (!title?.trim()) return;
+                    data.push({ title: title.trim(), cards: [] });
                     saveData();
-                    renderKanban(); // 更新看板显示
+                    renderKanban();
+                });
+                addColumn.appendChild(btn);
+                container.appendChild(addColumn);
+            }
+
+            function renderCard(card, colIndex, cardIndex) {
+                const el = document.createElement('div');
+                el.className = 'card';
+                if (card.completed) el.classList.add('completed');
+                el.draggable = true;
+                let dragged = false;
+
+                const check = document.createElement('label');
+                check.className = 'card-checkbox-label';
+                if (card.completed) check.classList.add('checked');
+                check.title = '切换完成状态';
+                check.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    card.completed = !card.completed;
+                    saveData();
+                    renderKanban();
+                });
+                el.appendChild(check);
+
+                if (card.tags?.length) {
+                    const tags = document.createElement('div');
+                    tags.className = 'tags-container';
+                    card.tags.forEach(tag => {
+                        const item = document.createElement('span');
+                        item.className = `tag tag-${tag.color}`;
+                        item.textContent = tag.text;
+                        tags.appendChild(item);
+                    });
+                    el.appendChild(tags);
+                }
+
+                if (card.dueDate) {
+                    const due = document.createElement('div');
+                    due.className = 'due-date';
+                    const parsed = parseDate(card.dueDate);
+                    if (!parsed) {
+                        due.classList.add('overdue');
+                        due.innerHTML = '<i class="ri-error-warning-line"></i> 到期时间无效';
+                    } else if (overdue(card.dueDate)) {
+                        due.classList.add('overdue');
+                        due.innerHTML = `<i class="ri-error-warning-line"></i> 已过期: ${formatDate(parsed)}`;
+                    } else {
+                        due.innerHTML = `<i class="ri-time-line"></i> 到期: ${formatDate(parsed)}`;
+                    }
+                    el.appendChild(due);
+                }
+
+                const header = document.createElement('div');
+                header.className = 'card-header';
+                const title = document.createElement('div');
+                title.className = 'card-title';
+                title.textContent = card.title;
+                const actions = document.createElement('div');
+                actions.className = 'card-actions';
+                const edit = document.createElement('button');
+                edit.innerHTML = '<i class="ri-edit-line"></i>';
+                edit.title = '编辑';
+                edit.addEventListener('click', ev => { ev.stopPropagation(); openCardDetail(colIndex, cardIndex); });
+                const del = document.createElement('button');
+                del.innerHTML = '<i class="ri-delete-bin-line"></i>';
+                del.title = '删除';
+                del.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    showConfirmation('确定要删除这张卡片吗？', () => {
+                        data[colIndex].cards.splice(cardIndex, 1);
+                        saveData();
+                        renderKanban();
+                    });
+                });
+                actions.append(edit, del);
+                header.append(title, actions);
+                el.appendChild(header);
+
+                const content = document.createElement('div');
+                content.className = 'card-content';
+                content.innerHTML = md(card.content);
+                el.appendChild(content);
+
+                if (card.subtasks?.length) {
+                    const done = card.subtasks.filter(s => s.completed).length;
+                    const status = document.createElement('div');
+                    status.className = 'subtask-status';
+                    status.innerHTML = `<i class="ri-task-line"></i> ${done}/${card.subtasks.length} 完成`;
+                    el.appendChild(status);
+                }
+
+                el.addEventListener('click', () => { if (!dragged) openCardDetail(colIndex, cardIndex); });
+                el.addEventListener('dragstart', ev => {
+                    dragged = true;
+                    ev.dataTransfer.effectAllowed = 'move';
+                    ev.dataTransfer.setData('text/plain', JSON.stringify({ colIndex, cardIndex }));
+                    setTimeout(() => el.classList.add('dragging'), 0);
+                });
+                el.addEventListener('dragend', () => {
+                    el.classList.remove('dragging');
+                    removeIndicators();
+                    $$('.column').forEach(column => column.classList.remove('dropzone'));
+                    setTimeout(() => { dragged = false; }, 0);
+                });
+                return el;
+            }
+
+            function indicator() {
+                const el = document.createElement('div');
+                el.className = 'drop-indicator';
+                return el;
+            }
+            function removeIndicators() { $$('.drop-indicator').forEach(el => el.remove()); }
+            function setupDrop(col, targetColIndex) {
+                col.addEventListener('dragover', ev => {
+                    ev.preventDefault();
+                    col.classList.add('dropzone');
+                    drawIndicator(col, ev.clientY);
+                });
+                col.addEventListener('dragleave', ev => {
+                    if (!col.contains(ev.relatedTarget)) {
+                        col.classList.remove('dropzone');
+                        removeIndicators();
+                    }
+                });
+                col.addEventListener('drop', ev => {
+                    ev.preventDefault();
+                    col.classList.remove('dropzone');
+                    let payload;
+                    try { payload = JSON.parse(ev.dataTransfer.getData('text/plain')); }
+                    catch { removeIndicators(); return; }
+                    const fromCol = Number(payload.colIndex);
+                    const fromCard = Number(payload.cardIndex);
+                    if (!Number.isInteger(fromCol) || !Number.isInteger(fromCard) || !data[fromCol]?.cards?.[fromCard]) {
+                        removeIndicators();
+                        return;
+                    }
+                    let targetIndex = targetIndexFromIndicator(col, targetColIndex);
+                    removeIndicators();
+                    const [card] = data[fromCol].cards.splice(fromCard, 1);
+                    if (fromCol === targetColIndex && fromCard < targetIndex) targetIndex -= 1;
+                    targetIndex = Math.max(0, Math.min(targetIndex, data[targetColIndex].cards.length));
+                    data[targetColIndex].cards.splice(targetIndex, 0, card);
+                    saveData();
+                    renderKanban();
+                });
+            }
+            function drawIndicator(col, y) {
+                removeIndicators();
+                const ind = indicator();
+                const cards = $$('.card:not(.dragging)', col);
+                const before = cards.find(card => {
+                    const rect = card.getBoundingClientRect();
+                    return y < rect.top + rect.height / 2;
+                });
+                if (before) before.before(ind);
+                else col.insertBefore(ind, $('.add-card-btn', col) || null);
+            }
+            function targetIndexFromIndicator(col, colIndex) {
+                const ind = $('.drop-indicator', col);
+                if (!ind) return data[colIndex].cards.length;
+                let count = 0;
+                for (const child of Array.from(col.children)) {
+                    if (child === ind) break;
+                    if (child.classList.contains('card')) count += 1;
+                }
+                return count;
+            }
+
+            function openCardDetail(col, card) {
+                if (!data[col]?.cards?.[card]) return;
+                setCurrent(col, card);
+                $('#card-detail-title').textContent = currentCard.title;
+                $('#card-detail-content').innerHTML = md(currentCard.content);
+                renderTags();
+                renderDue();
+                renderSubtasks();
+                $('#card-detail-view').style.display = 'block';
+                $('#edit-mode').style.display = 'none';
+                $('#modal-title').innerHTML = '<i class="ri-information-line"></i> 卡片详情';
+                $('#card-modal').style.display = 'flex';
+                $('#card-detail-title').onblur = () => {
+                    if (!currentCard) return;
+                    currentCard.title = $('#card-detail-title').textContent.trim() || '未命名卡片';
+                    $('#card-detail-title').textContent = currentCard.title;
+                    saveData();
+                    renderKanban();
+                };
+            }
+            function renderTags() {
+                const box = $('#tags-container');
+                box.innerHTML = '';
+                currentCard?.tags?.forEach((tag, index) => {
+                    const el = document.createElement('span');
+                    el.className = `tag tag-${tag.color}`;
+                    el.textContent = tag.text;
+                    el.title = '点击删除标签';
+                    el.addEventListener('click', () => {
+                        currentCard.tags.splice(index, 1);
+                        saveData();
+                        renderTags();
+                        renderKanban();
+                    });
+                    box.appendChild(el);
+                });
+            }
+            function renderDue() {
+                const box = $('#due-date-container');
+                box.innerHTML = '';
+                box.classList.remove('overdue');
+                if (!currentCard?.dueDate) return;
+                const parsed = parseDate(currentCard.dueDate);
+                if (!parsed) {
+                    box.classList.add('overdue');
+                    box.innerHTML = '<i class="ri-error-warning-line"></i> 到期时间无效';
+                } else if (overdue(currentCard.dueDate)) {
+                    box.classList.add('overdue');
+                    box.innerHTML = `<i class="ri-error-warning-line"></i> 已过期: ${formatDate(parsed)}`;
+                } else {
+                    box.innerHTML = `<i class="ri-time-line"></i> 到期: ${formatDate(parsed)}`;
+                }
+            }
+            function renderSubtasks() {
+                const list = $('#subtasks-list');
+                list.innerHTML = '';
+                const tasks = currentCard?.subtasks || [];
+                const done = tasks.filter(task => task.completed).length;
+                $('#subtask-progress').style.width = tasks.length ? `${(done / tasks.length) * 100}%` : '0%';
+                $('#subtask-progress-text').textContent = tasks.length ? `${done}/${tasks.length} 已完成` : '暂无子任务';
+                tasks.forEach((task, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'subtask';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'subtask-checkbox';
+                    checkbox.checked = task.completed;
+                    checkbox.id = `subtask-${currentColumn}-${currentCardIndex}-${index}`;
+                    const label = document.createElement('label');
+                    label.htmlFor = checkbox.id;
+                    label.className = 'subtask-checkbox-label';
+                    if (task.completed) label.classList.add('checked');
+                    label.addEventListener('click', ev => {
+                        ev.preventDefault();
+                        task.completed = !task.completed;
+                        saveData();
+                        renderSubtasks();
+                        renderKanban();
+                    });
+                    const text = document.createElement('div');
+                    text.className = 'subtask-content';
+                    text.textContent = task.title;
+                    const actions = document.createElement('div');
+                    actions.className = 'subtask-actions';
+                    const del = document.createElement('button');
+                    del.className = 'subtask-delete-btn';
+                    del.innerHTML = '<i class="ri-delete-bin-line"></i>';
+                    del.addEventListener('click', () => {
+                        currentCard.subtasks.splice(index, 1);
+                        saveData();
+                        renderSubtasks();
+                        renderKanban();
+                    });
+                    actions.appendChild(del);
+                    item.append(checkbox, label, text, actions);
+                    list.appendChild(item);
                 });
             }
 
-            // 渲染标签
-            function renderTags() {
-                const tagsContainer = document.getElementById('tags-container');
-                tagsContainer.innerHTML = '';
+            let inputResolve = null;
+            function showInputModal(title, value = '') {
+                return new Promise(resolve => {
+                    inputResolve = resolve;
+                    $('#input-modal-title').textContent = title;
+                    $('#input-modal-field').value = value;
+                    $('#input-modal').style.display = 'flex';
+                    $('#input-modal-field').focus();
+                });
+            }
+            function closeInput(value) {
+                if (inputResolve) inputResolve(value);
+                inputResolve = null;
+                $('#input-modal').style.display = 'none';
+            }
+            $('#input-modal-confirm').addEventListener('click', () => closeInput($('#input-modal-field').value));
+            $('#input-modal-cancel').addEventListener('click', () => closeInput(null));
+            $('#close-input-modal').addEventListener('click', () => closeInput(null));
 
-                if (currentCard.tags && currentCard.tags.length > 0) {
-                    currentCard.tags.forEach((tag, index) => {
-                        const tagElement = document.createElement('span');
-                        tagElement.className = `tag tag-${tag.color}`;
-                        tagElement.textContent = tag.text;
-
-                        // 添加删除功能
-                        tagElement.addEventListener('click', () => {
-                            currentCard.tags.splice(index, 1);
-                            saveData();
-                            renderTags();
-                        });
-
-                        tagsContainer.appendChild(tagElement);
+            let dateResolve = null;
+            let selectedDate = null;
+            function showDateModal(defaultDate = null) {
+                return new Promise(resolve => {
+                    dateResolve = resolve;
+                    const date = parseDate(defaultDate) || new Date();
+                    selectedDate = inputDate(date);
+                    $('#date-year').value = date.getFullYear();
+                    $('#date-month').value = date.getMonth() + 1;
+                    $('#date-day').value = date.getDate();
+                    renderCalendar(date.getFullYear(), date.getMonth());
+                    $('#date-modal').style.display = 'flex';
+                });
+            }
+            function closeDate(value) {
+                if (dateResolve) dateResolve(value);
+                dateResolve = null;
+                $('#date-modal').style.display = 'none';
+            }
+            function renderCalendar(year, monthIndex) {
+                const cal = $('#calendar');
+                cal.innerHTML = '';
+                ['日', '一', '二', '三', '四', '五', '六'].forEach(day => {
+                    const el = document.createElement('div');
+                    el.className = 'calendar-cell week-day';
+                    el.textContent = day;
+                    cal.appendChild(el);
+                });
+                const first = new Date(year, monthIndex, 1);
+                const last = new Date(year, monthIndex + 1, 0);
+                for (let i = 0; i < first.getDay(); i++) {
+                    const blank = document.createElement('div');
+                    blank.className = 'calendar-cell disabled';
+                    cal.appendChild(blank);
+                }
+                for (let day = 1; day <= last.getDate(); day++) {
+                    const el = document.createElement('div');
+                    el.className = 'calendar-cell';
+                    el.textContent = day;
+                    const value = inputDate(new Date(year, monthIndex, day));
+                    if (value === selectedDate) el.classList.add('selected');
+                    el.addEventListener('click', () => {
+                        selectedDate = value;
+                        $('#date-year').value = year;
+                        $('#date-month').value = monthIndex + 1;
+                        $('#date-day').value = day;
+                        renderCalendar(year, monthIndex);
                     });
+                    cal.appendChild(el);
                 }
             }
-
-            // 渲染到期时间
-            function renderDueDate() {
-                const dueDateContainer = document.getElementById('due-date-container');
-                dueDateContainer.innerHTML = '';
-
-                if (currentCard.dueDate) {
-                    const now = new Date();
-                    const dueDate = new Date(currentCard.dueDate);
-
-                    if (dueDate < now) {
-                        dueDateContainer.classList.add('overdue');
-                        dueDateContainer.innerHTML = `<i class="ri-error-warning-line"></i> 已过期: ${formatDate(dueDate)}`;
-                    } else {
-                        dueDateContainer.innerHTML = `<i class="ri-time-line"></i> 到期: ${formatDate(dueDate)}`;
-                    }
-                }
-            }
-
-            // 渲染子任务
-            function renderSubtasks() {
-                const subtasksList = document.getElementById('subtasks-list');
-                subtasksList.innerHTML = '';
-
-                if (currentCard.subtasks && currentCard.subtasks.length > 0) {
-                    let completedCount = 0;
-
-                    currentCard.subtasks.forEach((subtask, index) => {
-                        if (subtask.completed) completedCount++;
-
-                        const subtaskElement = document.createElement('div');
-                        subtaskElement.className = 'subtask';
-
-                        // 创建子任务checkbox
-                        const checkbox = document.createElement('input');
-                        checkbox.type = 'checkbox';
-                        checkbox.className = 'subtask-checkbox';
-                        checkbox.checked = subtask.completed;
-                        checkbox.id = `subtask-${Date.now()}-${index}`;
-                        checkbox.style.display = 'none';
-
-                        const checkboxLabel = document.createElement('label');
-                        checkboxLabel.htmlFor = checkbox.id;
-                        checkboxLabel.className = 'subtask-checkbox-label';
-                        if (subtask.completed) {
-                            checkboxLabel.classList.add('checked');
-                        }
-                        checkboxLabel.addEventListener('click', () => {
-                            subtask.completed = !subtask.completed;
-                            checkbox.checked = subtask.completed;
-                            if (subtask.completed) {
-                                checkboxLabel.classList.add('checked');
-                            } else {
-                                checkboxLabel.classList.remove('checked');
-                            }
-                            saveData();
-                            renderSubtasks();
-                        });
-
-                        const content = document.createElement('div');
-                        content.className = 'subtask-content';
-                        content.textContent = subtask.title;
-
-                        const actions = document.createElement('div');
-                        actions.className = 'subtask-actions';
-
-                        const deleteBtn = document.createElement('button');
-                        deleteBtn.innerHTML = '<i class="ri-delete-bin-line"></i>';
-                        deleteBtn.addEventListener('click', () => {
-                            currentCard.subtasks.splice(index, 1);
-                            saveData();
-                            renderSubtasks();
-                        });
-
-                        actions.appendChild(deleteBtn);
-
-                        subtaskElement.appendChild(checkbox);
-                        subtaskElement.appendChild(checkboxLabel);
-                        subtaskElement.appendChild(content);
-                        subtaskElement.appendChild(actions);
-
-                        subtasksList.appendChild(subtaskElement);
-                    });
-
-                    // 更新进度
-                    // const progress = (completedCount / currentCard.subtasks.length) * 100;
-                    // document.getElementById('subtask-progress').style.width = `${progress}%`;
-                    // 更新进度 - 添加对零除的处理
-                    const progress = currentCard.subtasks.length > 0 
-                        ? (completedCount / currentCard.subtasks.length) * 100 
-                        : 0;
-                    document.getElementById('subtask-progress').style.width = `${progress}%`;
-
-                    document.getElementById('subtask-progress-text').textContent = 
-                        `${completedCount}/${currentCard.subtasks.length} 已完成`;
-                } else {
-                    document.getElementById('subtask-progress').style.width = '0%';
-                    document.getElementById('subtask-progress-text').textContent = '暂无子任务';
-                }
-            }
-
-            // ==================== 确认对话框功能 ====================
-            // 显示确认对话框
-            function showConfirmation(message, confirmCallback) {
-                document.getElementById('confirmation-message').textContent = message;
-                document.getElementById('confirmation-modal').style.display = 'flex';
-
-                document.getElementById('confirmation-confirm').onclick = function() {
-                    confirmCallback();
-                    document.getElementById('confirmation-modal').style.display = 'none';
-                };
-
-                document.getElementById('confirmation-cancel').onclick = function() {
-                    document.getElementById('confirmation-modal').style.display = 'none';
-                };
-            }
-
-            // ==================== 黑暗模式功能 ====================
-            // 黑暗模式切换按钮
-            const themeSwitchBtn = document.getElementById('theme-switch');
-            // 初始化图标
-            if (document.body.classList.contains('dark-mode')) {
-                // 替换为 Remix Icon
-                themeSwitchBtn.innerHTML = '<i class="ri-sun-line"></i>';
-            } else {
-                // 替换为 Remix Icon
-                themeSwitchBtn.innerHTML = '<i class="ri-moon-line"></i>';
-            }
-
-            // 切换主题时的图标更新
-            themeSwitchBtn.addEventListener('click', () => {
-                document.body.classList.toggle('dark-mode');
-                const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-                localStorage.setItem('theme', theme);
-
-                if (theme === 'dark') {
-                    themeSwitchBtn.innerHTML = '<i class="ri-sun-line"></i>';
-                } else {
-                    themeSwitchBtn.innerHTML = '<i class="ri-moon-line"></i>';
-                }
+            ['#date-year', '#date-month', '#date-day'].forEach(selector => $(selector).addEventListener('change', () => {
+                let year = parseInt($('#date-year').value, 10);
+                let month = parseInt($('#date-month').value, 10);
+                let day = parseInt($('#date-day').value, 10);
+                if (!Number.isInteger(year)) year = new Date().getFullYear();
+                if (!Number.isInteger(month)) month = new Date().getMonth() + 1;
+                month = Math.max(1, Math.min(12, month));
+                const maxDay = new Date(year, month, 0).getDate();
+                if (!Number.isInteger(day)) day = 1;
+                day = Math.max(1, Math.min(maxDay, day));
+                $('#date-year').value = year;
+                $('#date-month').value = month;
+                $('#date-day').value = day;
+                selectedDate = inputDate(new Date(year, month - 1, day));
+                renderCalendar(year, month - 1);
+            }));
+            $('#date-modal-confirm').addEventListener('click', () => {
+                const year = parseInt($('#date-year').value, 10);
+                const month = parseInt($('#date-month').value, 10);
+                const day = parseInt($('#date-day').value, 10);
+                if (validDateParts(year, month, day)) closeDate(inputDate(new Date(year, month - 1, day)));
+                else showConfirmation('请选择有效日期', () => {});
             });
+            $('#date-modal-cancel').addEventListener('click', () => closeDate(null));
+            $('#close-date-modal').addEventListener('click', () => closeDate(null));
 
-            // const themeSwitchBtn = document.getElementById('theme-switch');
-            // const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: light)');
+            $('#add-tag-btn').addEventListener('click', () => {
+                if (!currentCard) return;
+                selectedColor = null;
+                $$('.tag-color-option').forEach(el => el.classList.remove('selected'));
+                $('#tag-text').value = '';
+                $('#tag-modal').style.display = 'flex';
+            });
+            $$('.tag-color-option').forEach(el => el.addEventListener('click', () => {
+                selectedColor = el.dataset.color;
+                $$('.tag-color-option').forEach(option => option.classList.remove('selected'));
+                el.classList.add('selected');
+            }));
+            $('#confirm-tag').addEventListener('click', () => {
+                if (!currentCard || !selectedColor) return;
+                currentCard.tags.push(normalizeTag({ color: selectedColor, text: $('#tag-text').value.trim() || defaultTagText[selectedColor] }));
+                saveData();
+                renderTags();
+                renderKanban();
+                $('#tag-modal').style.display = 'none';
+            });
+            $('#cancel-tag').addEventListener('click', () => { $('#tag-modal').style.display = 'none'; });
+            $('#close-tag-modal').addEventListener('click', () => { $('#tag-modal').style.display = 'none'; });
 
-            // // 检查本地存储或系统偏好
-            // const currentTheme = localStorage.getItem('theme');
-            // if (currentTheme === 'dark' || (!currentTheme && prefersDarkScheme.matches)) {
-            //     document.body.classList.add('dark-mode');
-            //     themeSwitchBtn.innerHTML = '<i class="fas fa-sun"></i>';
-            // }
-
-            // // 切换主题
-            // themeSwitchBtn.addEventListener('click', () => {
-            //     document.body.classList.toggle('dark-mode');
-            //     const theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-            //     localStorage.setItem('theme', theme);
-
-            //     if (theme === 'dark') {
-            //         themeSwitchBtn.innerHTML = '<i class="fas fa-sun"></i>';
-            //     } else {
-            //         themeSwitchBtn.innerHTML = '<i class="fas fa-moon"></i>';
-            //     }
-            // });
-
-            // ==================== 模态框功能 ====================
-            const modal = document.getElementById('card-modal');
-            const closeBtn = document.querySelector('.close');
-            const cancelEditBtn = document.getElementById('cancel-edit');
-            const saveEditBtn = document.getElementById('save-edit');
-            const editCardBtn = document.getElementById('edit-card-btn');
-
-            function closeModal() {
-                modal.style.display = 'none';
-            }
-
-            // 进入编辑模式
-            editCardBtn.addEventListener('click', () => {
-                document.getElementById('card-detail-view').style.display = 'none';
-                document.getElementById('edit-mode').style.display = 'block';
-
-                document.getElementById('modal-title').innerHTML = '<i class="ri-edit-line"></i> 编辑卡片';
-                document.getElementById('card-content-text').value = currentCard.content;
+            $('#set-due-date-btn').addEventListener('click', async () => {
+                if (!currentCard) return;
+                const value = await showDateModal(currentCard.dueDate);
+                if (!value) return;
+                currentCard.dueDate = value;
+                saveData();
+                renderDue();
+                renderKanban();
+            });
+            $('#add-subtask-btn').addEventListener('click', async () => {
+                if (!currentCard) return;
+                const title = await showInputModal('输入子任务标题', '');
+                if (!title?.trim()) return;
+                currentCard.subtasks.push({ title: title.trim(), completed: false });
+                saveData();
+                renderSubtasks();
+                renderKanban();
+            });
+            $('#edit-card-btn').addEventListener('click', () => {
+                if (!currentCard) return;
+                $('#card-detail-view').style.display = 'none';
+                $('#edit-mode').style.display = 'block';
+                $('#modal-title').innerHTML = '<i class="ri-edit-line"></i> 编辑卡片';
+                $('#card-content-text').value = currentCard.content;
                 updateMarkdownPreview();
             });
-
-            // 保存编辑
-            saveEditBtn.addEventListener('click', () => {
-                const content = document.getElementById('card-content-text').value.trim();
-                if (content) {
-                    currentCard.content = content;
-                    saveData();
-                    renderKanban();
-                    closeModal();
-                }
+            $('#save-edit').addEventListener('click', () => {
+                if (!currentCard) return;
+                currentCard.content = $('#card-content-text').value.trim();
+                saveData();
+                renderKanban();
+                $('#card-modal').style.display = 'none';
             });
-
-            // 取消编辑
-            cancelEditBtn.addEventListener('click', () => {
-                document.getElementById('edit-mode').style.display = 'none';
-                document.getElementById('card-detail-view').style.display = 'block';
-                document.getElementById('modal-title').innerHTML = '<i class="fas fa-info-circle"></i> 卡片详情';
+            $('#cancel-edit').addEventListener('click', () => {
+                $('#edit-mode').style.display = 'none';
+                $('#card-detail-view').style.display = 'block';
+                $('#modal-title').innerHTML = '<i class="ri-information-line"></i> 卡片详情';
             });
+            function updateMarkdownPreview() { $('#markdown-preview').innerHTML = md($('#card-content-text').value); }
+            $('#card-content-text').addEventListener('input', updateMarkdownPreview);
+            $$('.format-btn').forEach(button => button.addEventListener('click', () => {
+                const textarea = $('#card-content-text');
+                const prefix = button.dataset.prefix || '';
+                const suffix = button.dataset.suffix || '';
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const selected = textarea.value.substring(start, end);
+                textarea.value = textarea.value.substring(0, start) + prefix + selected + suffix + textarea.value.substring(end);
+                const cursor = start + prefix.length + selected.length + suffix.length;
+                textarea.setSelectionRange(cursor, cursor);
+                textarea.focus();
+                updateMarkdownPreview();
+            }));
+            $('#card-modal').querySelector('.close').addEventListener('click', () => { $('#card-modal').style.display = 'none'; });
+            $('#card-modal').addEventListener('click', ev => { if (ev.target === $('#card-modal')) $('#card-modal').style.display = 'none'; });
 
-            closeBtn.addEventListener('click', closeModal);
-
-            // 点击模态框外部关闭
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-
-            // ==================== Markdown编辑功能 ====================
-            // 更新Markdown预览
-            function updateMarkdownPreview() {
-                const text = document.getElementById('card-content-text').value;
-                document.getElementById('markdown-preview').innerHTML = convertMarkdownToHtml(text);
+            function showConfirmation(message, confirmCallback) {
+                $('#confirmation-message').textContent = message;
+                $('#confirmation-modal').style.display = 'flex';
+                $('#confirmation-confirm').onclick = () => {
+                    $('#confirmation-modal').style.display = 'none';
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                };
+                $('#confirmation-cancel').onclick = () => { $('#confirmation-modal').style.display = 'none'; };
             }
 
-            document.getElementById('card-content-text').addEventListener('input', updateMarkdownPreview);
-
-            // 格式工具栏功能
-            document.querySelectorAll('.format-btn').forEach(button => {
-                button.addEventListener('click', () => {
-                    const prefix = button.dataset.prefix;
-                    const suffix = button.dataset.suffix;
-
-                    const textarea = document.getElementById('card-content-text');
-                    const start = textarea.selectionStart;
-                    const end = textarea.selectionEnd;
-                    const selectedText = textarea.value.substring(start, end);
-
-                    // 插入格式化的文本
-                    textarea.value = textarea.value.substring(0, start) + 
-                                    prefix + selectedText + suffix + 
-                                    textarea.value.substring(end);
-
-                    // 设置光标位置
-                    const newCursorPos = start + prefix.length + selectedText.length + suffix.length;
-                    textarea.setSelectionRange(newCursorPos, newCursorPos);
-
-                    textarea.focus();
-                    updateMarkdownPreview();
-                });
+            function updateThemeIcon() {
+                $('#theme-switch').innerHTML = document.body.classList.contains('dark-mode') ? '<i class="ri-sun-line"></i>' : '<i class="ri-moon-line"></i>';
+            }
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) document.body.classList.add('dark-mode');
+            updateThemeIcon();
+            $('#theme-switch').addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+                updateThemeIcon();
             });
 
-            // ==================== 文件操作功能 ====================
-            // 保存到Markdown文件
-            document.getElementById('save-file').addEventListener('click', () => {
-                let markdownContent = '';
-
-                kanbanData.forEach(column => {
-                    markdownContent += `# ${column.title}\n\n`;
-
-                    column.cards.forEach(card => {
-                        // 添加完成状态标记
-                        const completionMark = card.completed ? '[x]' : '[ ]';
-                        markdownContent += `## ${completionMark} ${card.title}\n\n`;
-                        markdownContent += card.content + '\n\n';
-
-                        // 添加标签信息
-                        if (card.tags && card.tags.length > 0) {
-                            markdownContent += `标签: ${card.tags.map(t => t.text).join(', ')}\n\n`;
+            function generateMarkdown() {
+                let out = '';
+                data.forEach(col => {
+                    out += `# ${col.title}\n\n`;
+                    col.cards.forEach(card => {
+                        out += `## ${card.completed ? '[x]' : '[ ]'} ${card.title}\n\n`;
+                        if (card.content) out += `${card.content}\n\n`;
+                        if (card.tags?.length) out += `标签: ${card.tags.map(tag => `${tag.color}:${tag.text}`).join(', ')}\n\n`;
+                        if (card.dueDate) out += `到期时间: ${card.dueDate}\n\n`;
+                        if (card.subtasks?.length) {
+                            out += '### 子任务\n\n';
+                            card.subtasks.forEach(task => { out += `- ${task.completed ? '[x]' : '[ ]'} ${task.title}\n`; });
+                            out += '\n';
                         }
-
-                        // 添加到期时间
-                        if (card.dueDate) {
-                            markdownContent += `到期时间: ${card.dueDate}\n\n`;
-                        }
-
-                        // 添加子任务
-                        if (card.subtasks && card.subtasks.length > 0) {
-                            markdownContent += '### 子任务\n\n';
-                            card.subtasks.forEach(subtask => {
-                                const subtaskCompletionMark = subtask.completed ? '[x]' : '[ ]';
-                                markdownContent += `- ${subtaskCompletionMark} ${subtask.title}\n`;
-                            });
-                            markdownContent += '\n';
-                        }
-
-                        markdownContent += '---\n\n';
+                        out += '---\n\n';
                     });
                 });
-
-                // 添加自定义内容区域
-                markdownContent += '<!-- CUSTOM_DATA_START -->\n';
-                markdownContent += JSON.stringify({
-                    // 这里可以添加任何自定义数据
-                    version: '1.0',
-                    exportDate: new Date().toISOString()
-                });
-                markdownContent += '\n<!-- CUSTOM_DATA_END -->\n';
-
-                const blob = new Blob([markdownContent], { type: 'text/markdown' });
+                out += '<!-- KANBAN_DATA_START -->\n';
+                out += b64Encode(JSON.stringify({ version: '2.0', exportDate: new Date().toISOString(), kanbanData: data }));
+                out += '\n<!-- KANBAN_DATA_END -->\n';
+                return out;
+            }
+            $('#save-file').addEventListener('click', () => {
+                const blob = new Blob([generateMarkdown()], { type: 'text/markdown;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
-
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'markdown-kanban.md';
-                a.click();
-
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'markdown-kanban.md';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
                 URL.revokeObjectURL(url);
             });
-
-            // 从Markdown文件加载
-            document.getElementById('load-file').addEventListener('click', () => {
-                document.getElementById('file-input').click();
-            });
-
-            document.getElementById('file-input').addEventListener('change', (e) => {
-                const file = e.target.files[0];
+            $('#load-file').addEventListener('click', () => $('#file-input').click());
+            $('#file-input').addEventListener('change', ev => {
+                const file = ev.target.files[0];
                 if (!file) return;
-
                 const reader = new FileReader();
-                reader.onload = (e) => {
+                reader.onload = event => showConfirmation('加载文件将覆盖当前看板，确定要继续吗？', () => {
                     try {
-                        const content = e.target.result;
-                        showConfirmation('加载文件将覆盖当前看板，确定要继续吗？', () => {
-                            parseMarkdownFile(content);
-                            // 再次弹框告知“加载成功”
-                            showConfirmation('数据加载成功！', () => {});
-                        });
-                    } catch (error) {
+                        const ok = parseMarkdownFile(event.target.result);
+                        showConfirmation(ok ? '数据加载成功！' : '无法从文件中解析出有效的看板数据', () => {});
+                    } catch (err) {
+                        console.error(err);
                         showConfirmation('导入失败：文件格式错误', () => {});
                     }
-                };
-                reader.readAsText(file);
-
-                e.target.value = '';
-            });
-
-            // 新增解析函数
-            function parseMarkdownFile(content) {
-                const newData = [];
-                let currentColumn = null;
-                let currentCard = null;
-
-                // 提取自定义数据
-                const customDataMatch = content.match(/<!-- CUSTOM_DATA_START -->\s*([\s\S]*?)\s*<!-- CUSTOM_DATA_END -->/);
-                if (customDataMatch) {
-                    try {
-                        const customData = JSON.parse(customDataMatch[1]);
-                        console.log('加载自定义数据:', customData);
-                    } catch (e) {
-                        console.error('解析自定义数据失败:', e);
-                    }
-
-                    // 移除自定义数据部分，继续解析主要内容
-                    content = content.replace(/<!-- CUSTOM_DATA_START -->\s*[\s\S]*?\s*<!-- CUSTOM_DATA_END -->/, '');
-                }
-
-                const lines = content.split('\n');
-                let inCustomSection = false;
-
-                lines.forEach(line => {
-                    if (line.startsWith('# ')) {
-                        // 新列
-                        currentColumn = {
-                            title: line.substring(2).trim(),
-                            cards: []
-                        };
-                        newData.push(currentColumn);
-                    } else if (line.startsWith('## ')) {
-                        // 新卡片 - 解析完成状态
-                        const cardTitleLine = line.substring(3).trim();
-                        let completed = false;
-                        let title = cardTitleLine;
-
-                        // 检查是否有完成状态标记
-                        if (cardTitleLine.startsWith('[x] ') || cardTitleLine.startsWith('[ ] ')) {
-                            completed = cardTitleLine.startsWith('[x] ');
-                            title = cardTitleLine.substring(4).trim();
-                        }
-
-                        currentCard = {
-                            title,
-                            content: '',
-                            completed,
-                            tags: [],
-                            dueDate: null,
-                            subtasks: []
-                        };
-                        if (currentColumn) {
-                            currentColumn.cards.push(currentCard);
-                        }
-                    } else if (line.startsWith('标签:')) {
-                        // 标签
-                        const tagsText = line.substring(3).trim();
-                        if (tagsText && currentCard) {
-                            const tags = tagsText.split(', ').map(text => {
-                                return { text, color: 'gray' }; // 默认颜色
-                            });
-                            currentCard.tags = tags;
-                        }
-                    } else if (line.startsWith('到期时间:')) {
-                        // 到期时间
-                        const dueDate = line.substring(5).trim();
-                        if (currentCard) {
-                            currentCard.dueDate = dueDate;
-                        }
-                    } else if (line.startsWith('- [ ] ') || line.startsWith('- [x] ')) {
-                        // 子任务
-                        const completed = line.startsWith('- [x] ');
-                        const title = line.substring(6).trim();
-                        if (currentCard) {
-                            if (!currentCard.subtasks) {
-                                currentCard.subtasks = [];
-                            }
-                            currentCard.subtasks.push({
-                                title,
-                                completed
-                            });
-                        }
-                    } else if (line.trim() !== '---' && line.trim() !== '' && 
-                            !line.startsWith('### 子任务') && 
-                            !line.startsWith('<!--')) {
-                        // 卡片内容（忽略分隔符和注释）
-                        if (currentCard) {
-                            if (currentCard.content.length > 0) {
-                                currentCard.content += '\n' + line;
-                            } else {
-                                currentCard.content = line;
-                            }
-                        }
-                    }
                 });
-
-                if (newData.length > 0) {
-                    kanbanData = newData;
-                    saveData();
-                    renderKanban();
-                } else {
-                    showConfirmation('无法从文件中解析出有效的看板数据', () => {});
+                reader.onerror = () => showConfirmation('导入失败：无法读取文件', () => {});
+                reader.readAsText(file);
+                ev.target.value = '';
+            });
+            function readEmbedded(content) {
+                const match = content.match(/<!-- KANBAN_DATA_START -->\s*([\s\S]*?)\s*<!-- KANBAN_DATA_END -->/);
+                if (match) return normalizeKanban(JSON.parse(b64Decode(match[1])).kanbanData);
+                const legacy = content.match(/<!-- CUSTOM_DATA_START -->\s*([\s\S]*?)\s*<!-- CUSTOM_DATA_END -->/);
+                if (legacy) {
+                    try { return normalizeKanban(JSON.parse(legacy[1]).kanbanData); }
+                    catch { return null; }
                 }
+                return null;
+            }
+            function parseMarkdownBody(content) {
+                content = content.replace(/<!-- KANBAN_DATA_START -->[\s\S]*?<!-- KANBAN_DATA_END -->/g, '').replace(/<!-- CUSTOM_DATA_START -->[\s\S]*?<!-- CUSTOM_DATA_END -->/g, '');
+                const result = [];
+                let col = null, card = null, subtasks = false;
+                content.split(/\r?\n/).forEach(raw => {
+                    const line = raw.trimEnd();
+                    if (line.trim() === '---') { card = null; subtasks = false; return; }
+                    if (line.startsWith('# ') && !line.startsWith('## ')) { col = { title: line.slice(2).trim() || '未命名列', cards: [] }; result.push(col); card = null; subtasks = false; return; }
+                    if (line.startsWith('## ')) {
+                        if (!col) { col = { title: '未命名列', cards: [] }; result.push(col); }
+                        let title = line.slice(3).trim();
+                        let completed = false;
+                        if (/^\[(x|X| )\]\s+/.test(title)) { completed = /^\[(x|X)\]\s+/.test(title); title = title.replace(/^\[(x|X| )\]\s+/, '').trim(); }
+                        card = { title: title || '未命名卡片', content: '', completed, tags: [], dueDate: null, subtasks: [] };
+                        col.cards.push(card); subtasks = false; return;
+                    }
+                    if (!card) return;
+                    if (line === '### 子任务') { subtasks = true; return; }
+                    if (subtasks && /^- \[(x|X| )\]\s+/.test(line)) { card.subtasks.push({ completed: /^- \[(x|X)\]\s+/.test(line), title: line.replace(/^- \[(x|X| )\]\s+/, '').trim() || '未命名子任务' }); return; }
+                    if (!subtasks && line.startsWith('标签:')) {
+                        const tags = line.slice(3).trim();
+                        card.tags = tags ? tags.split(',').map(rawTag => {
+                            const value = rawTag.trim();
+                            const idx = value.indexOf(':');
+                            return idx > 0 ? normalizeTag({ color: value.slice(0, idx).trim(), text: value.slice(idx + 1).trim() }) : normalizeTag({ color: 'gray', text: value });
+                        }) : [];
+                        return;
+                    }
+                    if (!subtasks && line.startsWith('到期时间:')) { card.dueDate = line.slice(5).trim() || null; return; }
+                    if (!subtasks) card.content += card.content ? `\n${line}` : line;
+                });
+                return normalizeKanban(result);
+            }
+            function parseMarkdownFile(content) {
+                const parsed = readEmbedded(content) || parseMarkdownBody(content);
+                if (!parsed) return false;
+                data = parsed;
+                saveData();
+                renderKanban();
+                return true;
             }
 
-            // ==================== 初始化渲染 ====================
             renderKanban();
         });
     </script>
